@@ -1,98 +1,97 @@
 # Rust via Desugarings
 
-This book proposes to explain the meaning of a piece of Rust code by successively desugaring it into
+This book aims to be an **accessible**, **executable** and **complete** specification of the [Rust
+language](https://rust-lang.org).
+
+It proposes to explain the meaning of a piece of Rust code by successively desugaring it
 into a simpler subset of Rust.
-At the end of this process we reach a subset simple enough that it can hopefully be described
+At the end of this process we reach a subset simple enough that it can be described
 formally.
 
-I'm writing this book in the context of three projects that are working towards formalizing Rust:
-- [MiniRust](https://github.com/minirust/minirust) aims to specify the operational semantics of
-  Rust, i.e. what it means to execute Rust, including a precise delineation of what is and isn't
-  [Undefined Behavior](https://rust-lang.github.io/unsafe-code-guidelines/glossary.html#undefined-behavior);
-- [a-mir-formality](https://github.com/rust-lang/a-mir-formality) aims to describe, among other
-  things, the trait and type system of Rust (including borrow-checking);
-- the
-  [dictionary-passing-style](https://rust-lang.github.io/rust-project-goals/2026/dictionary-passing-style-experiment.html)
-  experiment proposes a model for thinking about what trait solving does and how to reason about its
-  soundness.
+To get started, see [the guide](./guide.md).
 
-The first two share the limitation of working only with function bodies in a very simplified+precise
-form (roughly, [MIR](https://rustc-dev-guide.rust-lang.org/mir/index.html)).
-The third speaks only of traits and types.
-To get a complete story, we need to tie all of these together and relate them
-with source-level Rust code.
-New Rust features are commonly described as desugarings into existing features;
-in this book I take this idea to its extreme, by describing the whole language
-using desugarings[^1].
+## Context and Goals
 
-## Goals
+The official definition of "what Rust is" is the [Rust
+Reference][Reference].
+It is written in natural language, which means it cannot be automatically checked for correctness,
+and has to trade off precision against legibility.
 
-I have three goals in writing this, in order of importance:
+As Rust is gaining popularity and being relied on for foundational software around the world,
+this approach is starting to show its limits.
+We propose that an ideal specification for Rust would be:
+- Understandable by non-experts;
+- Executable, so we can unambiguously evaluate it;
+- Easy to evolve, so it can be at the heart of language evolution.
 
-1. Explanatory: I would like this book to be a reference to reach for when one doesn't understand
-   a piece of Rust code or an error message. I care more to show where and what kind of
-   transformations happen rather than exactly how they happen.
+The current Reference succeeds at the first point only.
+Following [MiniRust], we propose that the right medium to achieve this is [literate
+code](https://en.wikipedia.org/wiki/Literate_programming).
+This book is our attempt to build a specification that succeeds at these three criteria.
 
-2. Specificatory: I want this book to be sufficiently complete (if not precise) that we could
-   imagine building a specification for Rust on top of it. There should be no unknown unknowns when
-   reading this. When details are skimmed over there should be a link to a source of truth about
-   what really happens.
 
-3. Implementablory: I want this to be close enough to the reality of the compiler that we could make
-   a tool that outputs the outcome of some of these desugaring steps. As we've learned
-   many times, the best teaching tool is one you can interact with.
+## Status and Roadmap
 
-## Non-Goals
+This book is being developed as part of the [End-to-End Executable
+Specification](https://goals.rust-lang.org/2026/executable-spec.html) project goal.
 
-This book focuses on the meaning of function bodies: statements, expressions, control-flow. It does
-not explain e.g. how typechecking works, how to solve traits, type layouts, constant evaluation,
-linking crates, etc. In fact it heavily relies on types and trait data being known-facts we can make
-use of.
+It is currently in early draft form:
+most of the contents is
+an outline of the desugaring of function bodies, and is written in natural language.
+We have started experimenting with writing passes as literate Rust,
+but this is early stages.
 
-This book does not aim to be an actual specification document[^2] :
-duplicating the contents of the Reference would be a waste of effort;
-I see this book more as a guide for how to read the Reference,
-and a vision for how a formal & legible & executable spec could be structured.
+The next milestones will be to complete the outline to support all basic items like traits
+and types,
+then to get some non-trivial programs supported end-to-end, with e.g.
+a bit of type inference going on.
 
-## Caveats
+After that, we envision the following rough stages:
+- Stage 1 has all the passes laid out in natural language in a way that covers all the stable
+  language features;
+- Stage 2 has each pass implemented in literate Rust and able to work for the easy 80% of cases;
+- Stage 3 has each pass fuzzed against rustc and handles tricky edge cases;
+- Stage 4 has each pass validated by the owning team (t-lang, t-types, t-opsem, etc) as matching the
+  guarantees they want to give about this part of the language.
 
-In order for each step to produce valid and understandable Rust code, I took the liberty to assume
-the existence of a whole bunch of language features that don't exist in real Rust.
-See the [Extra Language Features](language-features.md) chapter for details.
+<!-- ## Caveats -->
 
-This also mostly doesn't include `async`, in large parts because I'm not very familiar with the
-details of how it's implemented.
+<!-- In order for each step to produce valid and understandable Rust code, I took the liberty to assume -->
+<!-- the existence of a whole bunch of language features that don't exist in real Rust. -->
+<!-- See the [Extra Language Features](language-features.md) chapter for details. -->
 
-While I do my best to be precise and correct, this is just a fun project I'm doing with my current
-knowledge of Rust. This book will contain mistakes, imprecisions and omissions; feel free to [open an
-issue](https://github.com/Nadrieril/rust-via-desugarings/issues) or PR if you notice any!
+<!-- While I do my best to be precise and correct, this is just a fun project I'm doing with my current -->
+<!-- knowledge of Rust. This book will contain mistakes, imprecisions and omissions; feel free to [open an -->
+<!-- issue](https://github.com/Nadrieril/rust-via-desugarings/issues) or PR if you notice any! -->
 
-## Executable Experiment
+<!-- Sections that are part of this experiment are indicated by a ▶️ symbol. -->
 
-I am currently experimenting with making this book executable, by making it a literate Rust program
-that can parse, desugar and execute real Rust code.
-Sections that are part of this experiment are indicated by a ▶️ symbol.
+## Relationship with Other Specification Efforts
+
+- [MiniRust] is the main inspiration for this work. We are squarely based on it: we use it as the
+  semantics of our final language.
+- [a-mir-formality](https://github.com/rust-lang/a-mir-formality) focuses on specifying the type and
+  trait system; to a large extent it is complementary to this book: we won't specify the how of
+  type/trait/borrow inference, only criteria for what counts as valid inference. Hence the two may
+  work well together; we'll work to integrate them in some way.
 
 ## LLM Disclaimer and Policy
 
-The tooling used in this repo (`./tools`) is heavily LLM-assisted. While this book is an experiment,
-I won't deeply inspect that code as long as it looks reasonable.
+The repo contains two kinds of contents: "content" and "tooling and infrastructure".
 
-The contents of the book itself are carefully handcrafted (except in the few sections where it is
-indicated otherwise).
-LLMs assistance is permitted, but LLMs shall not be trusted[^3].
-This book aims for utmost precision;
-even an "obvious" tweak can turn out to be load-bearingly incorrect;
-hence careful human scrutiny is demanded.
-This book also aims to convey meaning to humans;
-LLMs can be notoriously context-blind and aren't good at
-compellingness nor clarity of purpose;
-hence careful human authorship is demanded.
+We use LLMs heavily for the tooling (`./tools`) and specific parts of the book logic such as
+pretty-printing and the MiniRust lowering (for now). These parts are explicitly identified as such.
+These are only lightly reviewed, the goal is to be able to make progress on the meat of the book.
 
-[^1]: The majority of the info in this book is present in one way or another in the [Rust
-Reference](https://doc.rust-lang.org/reference/introduction.html). The point of this book is in part
-to know where to start and which Reference sections are relevant to a given piece of Rust code. Also
-the Reference isn't executable even in theory, unlike this book.
-[^2]: I do wonder if it would make sense for the Reference to be structured in that way.
-[^3]: Especially not for changes that move code around, as it's easy to overlook subtle changes
-there and LLMs routinely "think they know better".
+Outside of these explicitly identified sections,
+the contents of the book itself are carefully human-crafted.
+LLMs assistance is permitted, but with care.
+This is a book made to be read by humans, with emphasis on
+clear mental models; it is also a social object, meant
+to coordinate understanding.
+For these reasons, careful human authorship is demanded.
+
+This policy may evolve as needed, in service of the book.
+
+[MiniRust]: https://github.com/minirust/minirust
+[Reference]: https://doc.rust-lang.org/reference/introduction.html
