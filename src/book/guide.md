@@ -19,7 +19,7 @@ Desugaring](./pipeline/loop-desugaring.md), any `for` or `while` loops have been
 
 These steps are mostly written in natural language, but will slowly transition to being implemented
 in literate Rust. Passes that are implemented have interactive code examples into which you can write
-your own code to see how the pass affects it. They are identified with the ugly ▶️ symbol.
+your own code to see how the pass affects it. They are identified with the ⚙︎ symbol.
 
 
 **[The Final Language](./pipeline/final-language.md)** describes the language we obtain at the end of

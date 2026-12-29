@@ -13,7 +13,7 @@ pub mod html_filenames;
 mod literate_rust;
 
 const REFERENCE_ROOT: &str = "https://doc.rust-lang.org/reference/";
-const LITERATE_RUST_TITLE_PREFIX: &str = "▶️ ";
+const LITERATE_RUST_TITLE_PREFIX: &str = "⚙︎ ";
 
 const RULE_PAGE_PREFIXES: &[(&str, &str)] = &[
     ("associated", "items/associated-items.html"),
