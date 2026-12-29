@@ -1,21 +1,31 @@
-name: Deploy mdBook
+name: CI
 
 on:
+  pull_request:
   push:
     branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'pages' }}
   cancel-in-progress: true
 
 jobs:
+  test:
+    name: Run tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - run: cargo test --locked -p rust-via-desugarings -p grammar -p mdbook-spec
+
   build:
+    name: Build book
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -47,11 +57,17 @@ jobs:
         run: cd src && mdbook build
 
       - name: Upload built book
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: src/.book-build/html
 
   deploy:
+    name: Deploy book
+    if: github.event_name != 'pull_request'
+    permissions:
+      pages: write
+      id-token: write
     needs: build
     runs-on: ubuntu-latest
     environment:
