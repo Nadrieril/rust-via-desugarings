@@ -12,7 +12,7 @@ This crate provides two preprocessors.
   and the remaining lines become code blocks;
 - adds go-to-definition links to that code,
   using `cargo doc` with `--generate-link-to-definition`;
-- adds a "▶️ " prefix to the titles of literate Rust chapters;
+- adds a "⚙︎ " prefix to the titles of literate Rust chapters;
 - renders `grammar` blocks;
 - turns Reference rule links into links to the Reference (see below).
 
