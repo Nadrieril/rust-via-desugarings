@@ -1,6 +1,7 @@
 # Summary
 
 - [Introduction](introduction.md)
+- [How To Read This Book](guide.md)
 - [The Language](language/overview.md.rs)
   - [Lexical Structure](language/lexing.md.rs)
   - [Names](language/names.md.rs)

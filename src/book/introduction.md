@@ -54,17 +54,12 @@ After that, we envision the following rough stages:
 - Stage 4 has each pass validated by the owning team (t-lang, t-types, t-opsem, etc) as matching the
   guarantees they want to give about this part of the language.
 
-<!-- ## Caveats -->
-
-<!-- In order for each step to produce valid and understandable Rust code, I took the liberty to assume -->
-<!-- the existence of a whole bunch of language features that don't exist in real Rust. -->
-<!-- See the [Extra Language Features](language-features.md) chapter for details. -->
-
-<!-- While I do my best to be precise and correct, this is just a fun project I'm doing with my current -->
-<!-- knowledge of Rust. This book will contain mistakes, imprecisions and omissions; feel free to [open an -->
-<!-- issue](https://github.com/Nadrieril/rust-via-desugarings/issues) or PR if you notice any! -->
-
-<!-- Sections that are part of this experiment are indicated by a ▶️ symbol. -->
+Orthogonally to this, we also envision many extras to supplement the raw contents:
+- An interactive playground that takes real code and allows inspecting the various desugaring stages;
+- Some visualizer for stepping through interpretation with MiniRust;
+- Indexing by theme/item/feature, so that one can easily find all the passes that participate in
+  a given feature or a given syntactic construct;
+- A Lean translation of the whole book.
 
 ## Relationship with Other Specification Efforts
 
